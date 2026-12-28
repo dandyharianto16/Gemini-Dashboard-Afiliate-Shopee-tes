@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Shopee Affiliate 2026 - Analisa Jan–Agu</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        shopee: {
+                            50: '#fff5f2',
+                            100: '#ffe6df',
+                            500: '#ee4d2d',
+                            600: '#d73c1e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-orange-100 selection:text-orange-700">
+
+    <!-- Layout Utama -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Overlay Mobile Sidebar -->
+        <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-sm"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-in-out">
+            <!-- Brand -->
+            <div class="h-16 flex items-center justify-between px-6 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-shopee-500 to-orange-400 flex items-center justify-center text-white shadow-sm shadow-orange-200">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-slate-900 text-sm leading-tight">AffiTrack 2026</h1>
+                        <p class="text-[11px] font-medium text-shopee-500">Shopee Affiliate</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigasi -->
+            <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3">Menu Dashboard</p>
+
+                <button onclick="switchTab('overview')" id="nav-overview" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition-colors">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    Ringkasan & Grafik
+                </button>
+
+                <button onclick="switchTab('monthly')" id="nav-monthly" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                    <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                    Data Bulanan
+                </button>
+
+                <button onclick="switchTab('products')" id="nav-products" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    Top Produk
+                </button>
+
+                <div class="pt-4 mt-4 border-t border-slate-100 space-y-2">
+                    <p class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Aksi Cepat</p>
+                    <button onclick="openAddModal('monthly')" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-200 transition-all active:scale-[0.98]">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        Tambah Data
+                    </button>
+                    <button onclick="exportCSV()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Export CSV
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Footer Storage -->
+            <div class="p-4 m-4 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 mb-1">
+                    <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    Data Lokal Aktif
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed mb-3">Data asli Jan–Agu 2026 & input baru tersimpan otomatis di browser.</p>
+                <button onclick="openResetModal()" class="w-full py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 rounded-lg hover:bg-rose-50 transition-colors">
+                    Reset ke Data Asli
+                </button>
+            </div>
+        </aside>
+
+        <!-- Area Konten -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- Header -->
+            <header class="h-auto xl:h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3 xl:py-0 flex flex-col xl:flex-row xl:items-center justify-between gap-3 z-20 sticky top-0">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 -ml-2 text-slate-600 hover:bg-slate-100 rounded-xl">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 id="pageTitle" class="text-lg font-bold text-slate-900">Ringkasan Performa</h2>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-shopee-50 text-shopee-500 border border-orange-200">
+                                Shopee 2026
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 hidden sm:block">Periode Data Asli: Januari – Agustus 2026</p>
+                    </div>
+                </div>
+
+                <!-- Filter Bulan & Aksi -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <select id="monthFilter" onchange="renderAll()" class="pl-8 pr-8 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer appearance-none">
+                            <!-- Diisi dinamis JS -->
+                        </select>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <button onclick="openAddModal('monthly')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-shopee-500 hover:bg-shopee-600 rounded-xl shadow-sm shadow-orange-200 transition-colors">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        Tambah Data
+                    </button>
+
+                    <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        Export CSV
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Main -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+                <!-- Toast Notification -->
+                <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
+                    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+                        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="toastMessage">Berhasil!</span>
+                    </div>
+                </div>
+
+                <!-- 1. VIEW: OVERVIEW -->
+                <section id="view-overview" class="space-y-6 fade-in">
+
+                    <!-- 4 KPI Cards Dinamis -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                        <!-- Total Klik -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Klik</p>
+                                    <h3 id="kpiClicks" class="text-2xl font-extrabold text-slate-900 mt-1.5">0</h3>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                    <i data-lucide="mouse-pointer-click" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 text-xs">
+                                <span class="text-slate-500">Pembeli Unik</span>
+                                <span id="kpiBuyers" class="font-semibold text-indigo-600">0 pembeli</span>
+                            </div>
+                        </div>
+
+                        <!-- Total GMV -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total GMV</p>
+                                    <h3 id="kpiGMV" class="text-2xl font-extrabold text-slate-900 mt-1.5">Rp 0</h3>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-shopee-50 text-shopee-500 flex items-center justify-center">
+                                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 text-xs">
+                                <span class="text-slate-500">AOV (Rata-rata Order)</span>
+                                <span id="kpiAOV" class="font-semibold text-shopee-500">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Total Komisi Kotor -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Komisi Kotor</p>
+                                    <h3 id="kpiCommission" class="text-2xl font-extrabold text-emerald-600 mt-1.5">Rp 0</h3>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 text-xs">
+                                <span class="text-slate-500">Komisi Efektif</span>
+                                <span id="kpiCommPct" class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">0.00%</span>
+                            </div>
+                        </div>
+
+                        <!-- Total Pesanan -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Pesanan</p>
+                                    <h3 id="kpiOrders" class="text-2xl font-extrabold text-slate-900 mt-1.5">0</h3>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i data-lucide="package-check" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 text-xs">
+                                <span class="text-slate-500">CR: <strong id="kpiCR" class="text-slate-800">0%</strong></span>
+                                <span class="text-slate-500">EPC: <strong id="kpiEPC" class="text-indigo-600">Rp 0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Baris Grafik -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- 1. Combo Bar/Line Chart: Tren GMV vs Komisi Kotor -->
+                        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Tren GMV vs Komisi Kotor</h3>
+                                    <p class="text-xs text-slate-500">Performa bulanan Shopee Affiliate 2026</p>
+                                </div>
+                                <div class="flex items-center gap-4 text-xs font-medium">
+                                    <span class="flex items-center gap-1.5 text-slate-600">
+                                        <span class="w-3 h-3 rounded bg-indigo-500"></span> GMV
+                                    </span>
+                                    <span class="flex items-center gap-1.5 text-slate-600">
+                                        <span class="w-3 h-1 rounded-full bg-shopee-500"></span> Komisi Kotor
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="relative h-80 w-full">
+                                <canvas id="comboChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 2. Horizontal Bar Chart: Top Produk -->
+                        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Top 10 Produk</h3>
+                                    <p id="topChartSub" class="text-xs text-slate-500">Diurutkan berdasarkan Komisi Kotor</p>
+                                </div>
+                                <div class="inline-flex bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
+                                    <button onclick="setProductChartMode('commission')" id="btnModeComm" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition-all">Komisi</button>
+                                    <button onclick="setProductChartMode('gmv')" id="btnModeGMV" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-700 transition-all">GMV</button>
+                                </div>
+                            </div>
+                            <div class="relative h-80 w-full flex-1">
+                                <canvas id="topProductsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Highlight Insight Box -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="trophy" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-semibold text-indigo-600 uppercase tracking-wide">Puncak GMV & Komisi</p>
+                                <p class="text-sm font-bold text-slate-900 mt-0.5">Juli 2026</p>
+                                <p class="text-xs text-slate-600 mt-0.5">GMV Rp 70,3 jt • Komisi Rp 4,6 jt (AOV tertinggi Rp 109.672).</p>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="zap" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-semibold text-emerald-700 uppercase tracking-wide">Efisiensi Terbaik (EPC)</p>
+                                <p class="text-sm font-bold text-slate-900 mt-0.5">Juni 2026</p>
+                                <p class="text-xs text-slate-600 mt-0.5">EPC Rp 270/klik • Komisi efektif tertinggi 7,44%.</p>
+                            </div>
+                        </div>
+                        <div class="bg-shopee-50/80 border border-orange-100 rounded-2xl p-4 flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-orange-100 text-shopee-500 flex items-center justify-center shrink-0">
+                                <i data-lucide="flame" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-semibold text-shopee-500 uppercase tracking-wide">Margin Komisi Tertinggi</p>
+                                <p class="text-sm font-bold text-slate-900 mt-0.5">Seroxil & Ganjalan Nashline</p>
+                                <p class="text-xs text-slate-600 mt-0.5">Komisi 22,10% & 15,30% (jauh di atas rata-rata sepatu ~5%).</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. VIEW: TABEL DATA BULANAN -->
+                <section id="view-monthly" class="hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Data Ringkasan Bulanan (2026)</h3>
+                                <p class="text-xs text-slate-500">Klik tombol tambah untuk memasukkan bulan baru (mis. September – Desember)</p>
+                            </div>
+                            <button onclick="openAddModal('monthly')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                Tambah Bulan
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                        <th class="px-4 py-3.5 whitespace-nowrap">Bulan</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">Klik</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">GMV</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">Pembeli</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">Pesanan</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">Produk Terjual</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">Komisi Kotor</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">CR %</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">AOV</th>
+                                        <th class="px-4 py-3.5 text-right whitespace-nowrap">EPC</th>
+                                        <th class="px-4 py-3.5 text-center whitespace-nowrap">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthlyTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                    <!-- Diisi JS -->
+                                </tbody>
+                                <tfoot id="monthlyTableFoot" class="bg-slate-50/90 border-t-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-900">
+                                    <!-- Total otomatis JS -->
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. VIEW: TABEL TOP PRODUK -->
+                <section id="view-products" class="hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Top Produk Shopee Affiliate</h3>
+                                <p class="text-xs text-slate-500">Data agregasi Januari – Agustus 2026 • Klik header kolom untuk mengurutkan</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="relative flex-1 sm:flex-none">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="productSearch" oninput="renderProductsTable()" placeholder="Cari nama produk..." class="w-full sm:w-56 pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                </div>
+                                <button onclick="openAddModal('product')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-shopee-500 hover:bg-shopee-600 rounded-xl transition-colors">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    Tambah Produk
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100 text-[11px] font-semibold text-slate-500 uppercase tracking-wider select-none">
+                                        <th class="px-5 py-3.5 w-12 text-center">#</th>
+                                        <th class="px-5 py-3.5 cursor-pointer hover:text-slate-900" onclick="sortProducts('name')">Nama Produk ↕</th>
+                                        <th class="px-5 py-3.5 text-right cursor-pointer hover:text-slate-900 whitespace-nowrap" onclick="sortProducts('qty')">Terjual (pcs) ↕</th>
+                                        <th class="px-5 py-3.5 text-right cursor-pointer hover:text-slate-900 whitespace-nowrap" onclick="sortProducts('gmv')">GMV ↕</th>
+                                        <th class="px-5 py-3.5 text-right cursor-pointer hover:text-slate-900 whitespace-nowrap" onclick="sortProducts('commission')">Komisi Kotor ↕</th>
+                                        <th class="px-5 py-3.5 text-right cursor-pointer hover:text-slate-900 whitespace-nowrap" onclick="sortProducts('rate')">Komisi % ↕</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                    <!-- Diisi JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Data (Tab Bulan / Produk) -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeAddModal()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-slate-900">Tambah Data Baru</h3>
+                <button onclick="closeAddModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Switch Tab Form -->
+            <div class="px-6 pt-4">
+                <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                    <button type="button" onclick="switchModalTab('monthly')" id="tabBtnMonthly" class="py-2 rounded-lg bg-white text-slate-900 shadow-sm transition-all">Data Bulanan</button>
+                    <button type="button" onclick="switchModalTab('product')" id="tabBtnProduct" class="py-2 rounded-lg text-slate-500 hover:text-slate-700 transition-all">Data Produk</button>
+                </div>
+            </div>
+
+            <!-- Form Data Bulanan -->
+            <form id="formMonthly" onsubmit="handleAddMonthly(event)" class="p-6 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Bulan</label>
+                    <input type="text" id="mMonth" placeholder="Contoh: September 2026" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Klik</label>
+                        <input type="number" id="mClicks" min="0" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">GMV (Rp)</label>
+                        <input type="number" id="mGMV" min="0" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pembeli</label>
+                        <input type="number" id="mBuyers" min="0" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pesanan</label>
+                        <input type="number" id="mOrders" min="0" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Produk Terjual</label>
+                        <input type="number" id="mItems" min="0" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Kotor (Rp)</label>
+                        <input type="number" id="mCommission" min="0" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                        <select id="mStatus" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                            <option value="Selesai">Selesai</option>
+                            <option value="Menunggu">Menunggu</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Simpan Bulan</button>
+                </div>
+            </form>
+
+            <!-- Form Data Produk -->
+            <form id="formProduct" onsubmit="handleAddProduct(event)" class="hidden p-6 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Produk</label>
+                    <input type="text" id="pName" placeholder="Contoh: Sepatu Zars Terbaru" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Terjual (pcs)</label>
+                        <input type="number" id="pQty" min="1" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">GMV (Rp)</label>
+                        <input type="number" id="pGMV" min="0" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi (Rp)</label>
+                        <input type="number" id="pCommission" min="0" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-shopee-500 hover:bg-shopee-600 rounded-xl">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Reset Konfirmasi -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeResetModal()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6 text-center fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Reset ke Data Asli?</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Tambahan manual akan dihapus dan dikembalikan ke data asli Shopee Affiliate Jan–Agu 2026.</p>
+            <div class="flex gap-2.5 mt-5">
+                <button onclick="closeResetModal()" class="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                <button onclick="confirmReset()" class="flex-1 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY_MONTHLY = 'shopee_aff_2026_monthly_v1';
+        const STORAGE_KEY_PRODUCTS = 'shopee_aff_2026_products_v1';
+
+        // Data Ringkasan Bulanan ASLI (Jan - Agu 2026)
+        const ORIGINAL_MONTHLY = [
+            { id: '2026-01', month: 'Januari 2026', short: 'Jan', clicks: 9800, gmv: 25000000, buyers: 382, orders: 387, items: 455, commission: 1700000, cr: 3.95, aov: 64599, commPct: 6.80, epc: 173, status: 'Selesai' },
+            { id: '2026-02', month: 'Februari 2026', short: 'Feb', clicks: 5800, gmv: 12600000, buyers: 178, orders: 179, items: 224, commission: 930200, cr: 3.09, aov: 70391, commPct: 7.38, epc: 160, status: 'Selesai' },
+            { id: '2026-03', month: 'Maret 2026', short: 'Mar', clicks: 4700, gmv: 15200000, buyers: 204, orders: 204, items: 263, commission: 930100, cr: 4.34, aov: 74510, commPct: 6.12, epc: 198, status: 'Selesai' },
+            { id: '2026-04', month: 'April 2026', short: 'Apr', clicks: 10200, gmv: 34900000, buyers: 341, orders: 344, items: 485, commission: 1900000, cr: 3.37, aov: 101453, commPct: 5.44, epc: 186, status: 'Selesai' },
+            { id: '2026-05', month: 'Mei 2026', short: 'Mei', clicks: 13400, gmv: 45900000, buyers: 665, orders: 669, items: 1000, commission: 2900000, cr: 4.99, aov: 68610, commPct: 6.32, epc: 216, status: 'Selesai' },
+            { id: '2026-06', month: 'Juni 2026', short: 'Jun', clicks: 14100, gmv: 51100000, buyers: 684, orders: 694, items: 926, commission: 3800000, cr: 4.92, aov: 73631, commPct: 7.44, epc: 270, status: 'Selesai' },
+            { id: '2026-07', month: 'Juli 2026', short: 'Jul', clicks: 20000, gmv: 70300000, buyers: 636, orders: 641, items: 802, commission: 4600000, cr: 3.21, aov: 109672, commPct: 6.54, epc: 230, status: 'Selesai' },
+            { id: '2026-08', month: 'Agustus 2026', short: 'Agu', clicks: 21600, gmv: 65400000, buyers: 760, orders: 770, items: 1000, commission: 3900000, cr: 3.56, aov: 84935, commPct: 5.96, epc: 181, status: 'Selesai' }
+        ];
+
+        // Data Top Produk ASLI (Aggregated Jan - Agu 2026)
+        const ORIGINAL_PRODUCTS = [
+            { id: 1, name: 'Sepatu Zars magizta fandom hitam', qty: 1010, gmv: 130400000, commission: 6545800, rate: 5.02 },
+            { id: 2, name: 'Sepatu Zars Magizta Hitam', qty: 535, gmv: 74000000, commission: 3643900, rate: 4.92 },
+            { id: 3, name: 'Ganjalan Sepatu Nashline', qty: 836, gmv: 10638400, commission: 1627700, rate: 15.30 },
+            { id: 4, name: 'Ganjalan sepatu nashline', qty: 494, gmv: 6478800, commission: 766700, rate: 11.83 },
+            { id: 5, name: 'AC Relton', qty: 165, gmv: 7276900, commission: 754300, rate: 10.37 },
+            { id: 6, name: 'Sendal Eva Banjir', qty: 188, gmv: 5604200, commission: 221400, rate: 3.95 },
+            { id: 7, name: 'Sepatu Zars evo resolution', qty: 31, gmv: 4658700, commission: 231200, rate: 4.96 },
+            { id: 8, name: 'Sepatu zars bola infinity', qty: 28, gmv: 4199900, commission: 381200, rate: 9.08 },
+            { id: 9, name: 'Sepatu Zars Magizta Putih', qty: 25, gmv: 3514100, commission: 185100, rate: 5.27 },
+            { id: 10, name: 'Seroxil Semprotan rayap', qty: 23, gmv: 1500000, commission: 331500, rate: 22.10 },
+            { id: 11, name: 'Sepatu yulaki futsal', qty: 18, gmv: 2646600, commission: 265000, rate: 10.01 },
+            { id: 12, name: 'Mink Oil', qty: 33, gmv: 2049400, commission: 241000, rate: 11.76 }
+        ];
+
+        // State
+        let monthlyData = [];
+        let productsData = [];
+        let productChartMode = 'commission'; // 'commission' | 'gmv'
+        let sortState = { key: 'commission', asc: false };
+        let comboChartInstance = null;
+        let topProductsChartInstance = null;
+
+        // Formatters
+        const formatRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
+        const formatNum = (n) => new Intl.NumberFormat('id-ID').format(n || 0);
+
+        // Storage
+        function loadStorage() {
+            const m = localStorage.getItem(STORAGE_KEY_MONTHLY);
+            const p = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+            monthlyData = m ? JSON.parse(m) : JSON.parse(JSON.stringify(ORIGINAL_MONTHLY));
+            productsData = p ? JSON.parse(p) : JSON.parse(JSON.stringify(ORIGINAL_PRODUCTS));
+        }
+
+        function saveStorage() {
+            localStorage.setItem(STORAGE_KEY_MONTHLY, JSON.stringify(monthlyData));
+            localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(productsData));
+        }
+
+        // UI Helpers
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebarOverlay').classList.toggle('hidden');
+        }
+
+        function switchTab(tab) {
+            ['overview', 'monthly', 'products'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors';
+            });
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const active = document.getElementById(`nav-${tab}`);
+            active.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition-colors';
+
+            const titles = { overview: 'Ringkasan Performa', monthly: 'Data Bulanan 2026', products: 'Top Produk Affiliate' };
+            document.getElementById('pageTitle').textContent = titles[tab];
+
+            if (window.innerWidth < 1024 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+        }
+
+        function showToast(msg, icon = 'check-circle') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').setAttribute('data-lucide', icon);
+            lucide.createIcons();
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        // Modal Add Data
+        function openAddModal(defaultTab = 'monthly') {
+            switchModalTab(defaultTab);
+            document.getElementById('addModal').classList.remove('hidden');
+            document.getElementById('addModal').classList.add('flex');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+            document.getElementById('addModal').classList.remove('flex');
+            document.getElementById('formMonthly').reset();
+            document.getElementById('formProduct').reset();
+        }
+
+        function switchModalTab(tab) {
+            const isMonthly = tab === 'monthly';
+            document.getElementById('formMonthly').classList.toggle('hidden', !isMonthly);
+            document.getElementById('formProduct').classList.toggle('hidden', isMonthly);
+            document.getElementById('tabBtnMonthly').className = isMonthly
+                ? 'py-2 rounded-lg bg-white text-slate-900 shadow-sm transition-all'
+                : 'py-2 rounded-lg text-slate-500 hover:text-slate-700 transition-all';
+            document.getElementById('tabBtnProduct').className = !isMonthly
+                ? 'py-2 rounded-lg bg-white text-slate-900 shadow-sm transition-all'
+                : 'py-2 rounded-lg text-slate-500 hover:text-slate-700 transition-all';
+        }
+
+        function handleAddMonthly(e) {
+            e.preventDefault();
+            const monthName = document.getElementById('mMonth').value.trim();
+            const clicks = parseInt(document.getElementById('mClicks').value) || 0;
+            const gmv = parseInt(document.getElementById('mGMV').value) || 0;
+            const buyers = parseInt(document.getElementById('mBuyers').value) || 0;
+            const orders = parseInt(document.getElementById('mOrders').value) || 0;
+            const items = parseInt(document.getElementById('mItems').value) || 0;
+            const commission = parseInt(document.getElementById('mCommission').value) || 0;
+            const status = document.getElementById('mStatus').value;
+
+            monthlyData.push({
+                id: 'custom-' + Date.now(),
+                month: monthName,
+                short: monthName.split(' ')[0].slice(0, 3),
+                clicks,
+                gmv,
+                buyers,
+                orders,
+                items,
+                commission,
+                cr: clicks > 0 ? Number(((orders / clicks) * 100).toFixed(2)) : 0,
+                aov: orders > 0 ? Math.round(gmv / orders) : 0,
+                commPct: gmv > 0 ? Number(((commission / gmv) * 100).toFixed(2)) : 0,
+                epc: clicks > 0 ? Math.round(commission / clicks) : 0,
+                status
+            });
+            saveStorage();
+            populateMonthFilter();
+            renderAll();
+            closeAddModal();
+            showToast(`Data bulan ${monthName} ditambahkan!`);
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('pName').value.trim();
+            const qty = parseInt(document.getElementById('pQty').value) || 0;
+            const gmv = parseInt(document.getElementById('pGMV').value) || 0;
+            const commission = parseInt(document.getElementById('pCommission').value) || 0;
+            const rate = gmv > 0 ? Number(((commission / gmv) * 100).toFixed(2)) : 0;
+
+            productsData.push({ id: Date.now(), name, qty, gmv, commission, rate });
+            saveStorage();
+            renderAll();
+            closeAddModal();
+            showToast(`Produk "${name}" ditambahkan!`);
+        }
+
+        // Reset Modal
+        function openResetModal() {
+            document.getElementById('resetModal').classList.remove('hidden');
+            document.getElementById('resetModal').classList.add('flex');
+        }
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+            document.getElementById('resetModal').classList.remove('flex');
+        }
+        function confirmReset() {
+            monthlyData = JSON.parse(JSON.stringify(ORIGINAL_MONTHLY));
+            productsData = JSON.parse(JSON.stringify(ORIGINAL_PRODUCTS));
+            saveStorage();
+            populateMonthFilter();
+            renderAll();
+            closeResetModal();
+            showToast('Data dikembalikan ke data asli Jan–Agu 2026.', 'refresh-cw');
+        }
+
+        // Filter Dropdown
+        function populateMonthFilter() {
+            const select = document.getElementById('monthFilter');
+            const currentVal = select.value || 'all';
+            select.innerHTML = `<option value="all">Semua Bulan (${monthlyData.length} Bln)</option>` +
+                monthlyData.map(m => `<option value="${m.id}">${m.month}</option>`).join('');
+            select.value = [...select.options].some(o => o.value === currentVal) ? currentVal : 'all';
+        }
+
+        // Toggle Grafik Top Produk
+        function setProductChartMode(mode) {
+            productChartMode = mode;
+            const isComm = mode === 'commission';
+            document.getElementById('btnModeComm').className = isComm
+                ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition-all'
+                : 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-700 transition-all';
+            document.getElementById('btnModeGMV').className = !isComm
+                ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition-all'
+                : 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-700 transition-all';
+            document.getElementById('topChartSub').textContent = isComm
+                ? 'Diurutkan berdasarkan Komisi Kotor'
+                : 'Diurutkan berdasarkan GMV';
+            renderTopProductsChart();
+        }
+
+        // Sorting Tabel Produk
+        function sortProducts(key) {
+            if (sortState.key === key) {
+                sortState.asc = !sortState.asc;
+            } else {
+                sortState.key = key;
+                sortState.asc = key === 'name';
+            }
+            renderProductsTable();
+        }
+
+        // Export CSV
+        function exportCSV() {
+            const headers = ['Bulan', 'Klik', 'GMV (Rp)', 'Pembeli', 'Pesanan', 'Produk Terjual', 'Komisi Kotor (Rp)', 'CR (%)', 'AOV (Rp)', 'Komisi (%)', 'EPC (Rp)', 'Status'];
+            const rows = monthlyData.map(m => [
+                `"${m.month}"`, m.clicks, m.gmv, m.buyers, m.orders, m.items, m.commission, m.cr, m.aov, m.commPct, m.epc, m.status
+            ]);
+            const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const link = document.createElement('a');
+            link.setAttribute('href', encodeURI(csv));
+            link.setAttribute('download', `shopee_affiliate_2026_jan_agu.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV berhasil diunduh!', 'download');
+        }
+
+        // Render Semua
+        function renderAll() {
+            renderKPIs();
+            renderComboChart();
+            renderTopProductsChart();
+            renderMonthlyTable();
+            renderProductsTable();
+            lucide.createIcons();
+        }
+
+        // Render KPI Cards
+        function renderKPIs() {
+            const selected = document.getElementById('monthFilter').value;
+            const list = selected === 'all' ? monthlyData : monthlyData.filter(m => m.id === selected);
+
+            const clicks = list.reduce((s, d) => s + d.clicks, 0);
+            const gmv = list.reduce((s, d) => s + d.gmv, 0);
+            const buyers = list.reduce((s, d) => s + d.buyers, 0);
+            const orders = list.reduce((s, d) => s + d.orders, 0);
+            const commission = list.reduce((s, d) => s + d.commission, 0);
+
+            const aov = orders > 0 ? Math.round(gmv / orders) : 0;
+            const commPct = gmv > 0 ? ((commission / gmv) * 100).toFixed(2) : '0.00';
+            const cr = clicks > 0 ? ((orders / clicks) * 100).toFixed(2) : '0.00';
+            const epc = clicks > 0 ? Math.round(commission / clicks) : 0;
+
+            document.getElementById('kpiClicks').textContent = formatNum(clicks);
+            document.getElementById('kpiBuyers').textContent = `${formatNum(buyers)} pembeli`;
+            document.getElementById('kpiGMV').textContent = formatRp(gmv);
+            document.getElementById('kpiAOV').textContent = formatRp(aov);
+            document.getElementById('kpiCommission').textContent = formatRp(commission);
+            document.getElementById('kpiCommPct').textContent = `${commPct}%`;
+            document.getElementById('kpiOrders').textContent = formatNum(orders);
+            document.getElementById('kpiCR').textContent = `${cr}%`;
+            document.getElementById('kpiEPC').textContent = formatRp(epc);
+        }
+
+        // Render Chart 1: Combo Bar/Line (GMV vs Komisi Kotor)
+        function renderComboChart() {
+            const ctx = document.getElementById('comboChart').getContext('2d');
+            if (comboChartInstance) comboChartInstance.destroy();
+
+            comboChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: monthlyData.map(m => m.short),
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'GMV (Rp)',
+                            data: monthlyData.map(m => m.gmv),
+                            backgroundColor: 'rgba(99, 102, 241, 0.85)',
+                            hoverBackgroundColor: '#4f46e5',
+                            borderRadius: 8,
+                            maxBarThickness: 38,
+                            yAxisID: 'y'
+                        },
+                        {
+                            type: 'line',
+                            label: 'Komisi Kotor (Rp)',
+                            data: monthlyData.map(m => m.commission),
+                            borderColor: '#ee4d2d',
+                            backgroundColor: '#ee4d2d',
+                            borderWidth: 3,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointHoverRadius: 7,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#ee4d2d',
+                            pointBorderWidth: 2.5,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: ctx => ` ${ctx.dataset.label}: ${formatRp(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#475569' } },
+                        y: {
+                            position: 'left',
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Inter', size: 11 }, color: '#6366f1', callback: v => `${(v / 1000000).toFixed(0)}jt` }
+                        },
+                        y1: {
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { font: { family: 'Inter', size: 11 }, color: '#ee4d2d', callback: v => `${(v / 1000000).toFixed(1)}jt` }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Chart 2: Horizontal Bar Top Produk
+        function renderTopProductsChart() {
+            const ctx = document.getElementById('topProductsChart').getContext('2d');
+            if (topProductsChartInstance) topProductsChartInstance.destroy();
+
+            const sorted = [...productsData]
+                .sort((a, b) => b[productChartMode] - a[productChartMode])
+                .slice(0, 10);
+
+            topProductsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(p => p.name.length > 24 ? p.name.slice(0, 24) + '…' : p.name),
+                    datasets: [{
+                        label: productChartMode === 'commission' ? 'Komisi Kotor' : 'GMV',
+                        data: sorted.map(p => p[productChartMode]),
+                        backgroundColor: productChartMode === 'commission' ? '#ee4d2d' : '#4f46e5',
+                        borderRadius: 6,
+                        barThickness: 16
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: ctx => ` ${formatRp(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#f1f5f9' },
+                            ticks: {
+                                font: { family: 'Inter', size: 10 },
+                                color: '#64748b',
+                                callback: v => v >= 1000000 ? `${(v / 1000000).toFixed(0)}jt` : `${v / 1000}k`
+                            }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 11, weight: '500' }, color: '#334155' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Tabel Bulanan
+        function renderMonthlyTable() {
+            const tbody = document.getElementById('monthlyTableBody');
+            const tfoot = document.getElementById('monthlyTableFoot');
+
+            tbody.innerHTML = monthlyData.map(m => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">${m.month}</td>
+                    <td class="px-4 py-3 text-right text-slate-600">${formatNum(m.clicks)}</td>
+                    <td class="px-4 py-3 text-right font-medium text-slate-800 whitespace-nowrap">${formatRp(m.gmv)}</td>
+                    <td class="px-4 py-3 text-right text-slate-600">${formatNum(m.buyers)}</td>
+                    <td class="px-4 py-3 text-right text-slate-600">${formatNum(m.orders)}</td>
+                    <td class="px-4 py-3 text-right text-slate-600">${formatNum(m.items)}</td>
+                    <td class="px-4 py-3 text-right font-bold text-emerald-600 whitespace-nowrap">${formatRp(m.commission)}</td>
+                    <td class="px-4 py-3 text-right text-slate-700">${m.cr.toFixed(2)}%</td>
+                    <td class="px-4 py-3 text-right text-slate-600 whitespace-nowrap">${formatRp(m.aov)}</td>
+                    <td class="px-4 py-3 text-right font-semibold text-indigo-600 whitespace-nowrap">${formatRp(m.epc)}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${m.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Total
+            const tClicks = monthlyData.reduce((s, d) => s + d.clicks, 0);
+            const tGMV = monthlyData.reduce((s, d) => s + d.gmv, 0);
+            const tBuyers = monthlyData.reduce((s, d) => s + d.buyers, 0);
+            const tOrders = monthlyData.reduce((s, d) => s + d.orders, 0);
+            const tItems = monthlyData.reduce((s, d) => s + d.items, 0);
+            const tComm = monthlyData.reduce((s, d) => s + d.commission, 0);
+            const tCR = tClicks > 0 ? ((tOrders / tClicks) * 100).toFixed(2) : '0.00';
+            const tAOV = tOrders > 0 ? Math.round(tGMV / tOrders) : 0;
+            const tEPC = tClicks > 0 ? Math.round(tComm / tClicks) : 0;
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="px-4 py-3.5 whitespace-nowrap">TOTAL (${monthlyData.length} Bln)</td>
+                    <td class="px-4 py-3.5 text-right">${formatNum(tClicks)}</td>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap">${formatRp(tGMV)}</td>
+                    <td class="px-4 py-3.5 text-right">${formatNum(tBuyers)}</td>
+                    <td class="px-4 py-3.5 text-right">${formatNum(tOrders)}</td>
+                    <td class="px-4 py-3.5 text-right">${formatNum(tItems)}</td>
+                    <td class="px-4 py-3.5 text-right text-emerald-700 whitespace-nowrap">${formatRp(tComm)}</td>
+                    <td class="px-4 py-3.5 text-right">${tCR}%</td>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap">${formatRp(tAOV)}</td>
+                    <td class="px-4 py-3.5 text-right text-indigo-700 whitespace-nowrap">${formatRp(tEPC)}</td>
+                    <td class="px-4 py-3.5 text-center">-</td>
+                </tr>
+            `;
+        }
+
+        // Render Tabel Produk
+        function renderProductsTable() {
+            const q = (document.getElementById('productSearch').value || '').toLowerCase();
+            let list = productsData.filter(p => p.name.toLowerCase().includes(q));
+
+            list.sort((a, b) => {
+                const valA = a[sortState.key];
+                const valB = b[sortState.key];
+                if (typeof valA === 'string') return sortState.asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                return sortState.asc ? valA - valB : valB - valA;
+            });
+
+            document.getElementById('productsTableBody').innerHTML = list.map((p, i) => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5 text-center">
+                        <span class="w-6 h-6 inline-flex items-center justify-center rounded-full text-xs font-bold ${i < 3 ? 'bg-shopee-50 text-shopee-500 border border-orange-200' : 'bg-slate-100 text-slate-500'}">${i + 1}</span>
+                    </td>
+                    <td class="px-5 py-3.5 font-semibold text-slate-800">${p.name}</td>
+                    <td class="px-5 py-3.5 text-right text-slate-600">${formatNum(p.qty)}</td>
+                    <td class="px-5 py-3.5 text-right font-medium text-slate-800 whitespace-nowrap">${formatRp(p.gmv)}</td>
+                    <td class="px-5 py-3.5 text-right font-bold text-emerald-600 whitespace-nowrap">${formatRp(p.commission)}</td>
+                    <td class="px-5 py-3.5 text-right">
+                        <span class="inline-flex px-2 py-0.5 rounded-md text-xs font-bold ${p.rate >= 10 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${p.rate.toFixed(2)}%</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStorage();
+            populateMonthFilter();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
